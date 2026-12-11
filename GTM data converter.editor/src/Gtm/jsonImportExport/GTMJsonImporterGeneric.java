@@ -2066,16 +2066,43 @@ public class GTMJsonImporterGeneric {
 		FareElements o = GtmFactory.eINSTANCE.createFareElements();
 		if (jl == null || jl.isEmpty()) return o;
 
+		int convertableFaresCounter = 0;
+		int nonConvertableFaresCounter = 0;
+		int importedFaresCounter = 0;
+		
 		for (FareDef jf : jl) {
 			
 			FareElement fare = convert(jf);
 			
 			if (fare != null) {
+				
+				if (fare.getLegacyConversion().equals(LegacyConversionType.YES) || 
+					fare.getLegacyConversion().equals(LegacyConversionType.ONLY)) {
+					convertableFaresCounter++;
+				} else {
+					nonConvertableFaresCounter++;			
+				}
+				
+				
 				if (!importConvertablesOnly || fare.getLegacyConversion().equals(LegacyConversionType.YES) || fare.getLegacyConversion().equals(LegacyConversionType.ONLY)) {
 					o.getFareElements().add(fare);
+					importedFaresCounter++;
 				}
 			}
+			
 		}
+
+		if (importedFaresCounter == 0) {
+			GtmUtils.writeConsoleError("no convertable fares included, no fares have been imported!",null);
+			return o;
+		}
+
+		if (nonConvertableFaresCounter > 0 && convertableFaresCounter == 0) {
+			GtmUtils.writeConsoleWarning("no convertable fares included, only non-convertable fares are imported!",null);
+			return o;
+		}
+		
+		
 		return o;
 	}
 

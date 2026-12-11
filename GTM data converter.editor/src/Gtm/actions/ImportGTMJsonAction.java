@@ -246,6 +246,11 @@ public class ImportGTMJsonAction extends BasicGtmAction {
 								importedFares = model.getFareStructure().getFareElements().getFareElements().size();
 							}
 							monitor.worked(1);
+							
+							if (importedFares == 0) {
+							  GtmUtils.writeConsoleError("Import aborted, no fares found for import", editor);	
+							  return;			
+							}
 
 							monitor.subTask(NationalLanguageSupport.ImportGTMJsonAction_8);
 							SetCommand command = new SetCommand(domain, tool, GtmPackage.Literals.GTM_TOOL__GENERAL_TARIFF_MODEL, model);
