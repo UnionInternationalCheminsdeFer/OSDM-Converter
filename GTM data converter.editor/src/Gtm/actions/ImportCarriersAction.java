@@ -1,5 +1,7 @@
 package Gtm.actions;
 
+import java.util.ArrayList;
+
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
@@ -88,10 +90,13 @@ public class ImportCarriersAction extends ImportExcelDataAction {
 			
 						Row row = sheet.getRow(i);
 						
-						Carrier carrier = decodeRow(row);
+						ArrayList<Carrier> carriers = decodeRow(row);
 						
-						if (carrier != null) {
-							newCarriers.getCarriers().add(carrier);	
+						if (carriers != null 
+							&& carriers.isEmpty() 
+							&&	!carriers.getFirst().getName().startsWith("Organisation Name")) {
+							newCarriers.getCarriers().addAll(carriers);	
+							monitor.worked(1);
 						}
 						monitor.worked(1);
 						
@@ -152,12 +157,15 @@ public class ImportCarriersAction extends ImportExcelDataAction {
 
 		
 	}
-
-	private Carrier decodeRow(Row row) {
+	
+	private ArrayList<Carrier> decodeRow(Row row) {
 		
-		Cell carrierCode = row.getCell(1);
+		ArrayList<Carrier> carriers = new ArrayList<Carrier>();
+		
+		Cell carrierCode = row.getCell(3);
+		Cell secondCode = row.getCell(4);
 		Cell carrierAbbreviation = row.getCell(2);
-		Cell carrierName = row.getCell(3);		
+		Cell carrierName = row.getCell(1);		
 		
 		Carrier carrier = GtmFactory.eINSTANCE.createCarrier();
 		
@@ -180,8 +188,24 @@ public class ImportCarriersAction extends ImportExcelDataAction {
 			 carrierCode.getStringCellValue().length() > 0) {
 			 carrier.setName(carrierName.getStringCellValue());
 		} 	
+		
+		carriers.add(carrier);
+		
+		if (secondCode != null 
+			&& secondCode.getStringCellValue() != null 
+			&& secondCode.getStringCellValue().length() == 4) {
+			
+			Carrier carrier2 = GtmFactory.eINSTANCE.createCarrier();
+			
+			carrier2.setName(carrier.getName());
+			carrier2.setShortName(carrier.getShortName());
+			carrier2.setCode(secondCode.getStringCellValue());
+			
+			carriers.add(carrier2);
+		}
 
-		return carrier;
+		return carriers;
 	}
+
 
 }
