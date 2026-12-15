@@ -93,8 +93,8 @@ public class ImportCarriersAction extends ImportExcelDataAction {
 						ArrayList<Carrier> carriers = decodeRow(row);
 						
 						if (carriers != null 
-							&& carriers.isEmpty() 
-							&&	!carriers.getFirst().getName().startsWith("Organisation Name")) {
+							&& !carriers.isEmpty() 
+							&& !carriers.getFirst().getName().startsWith("Organisation Name")) {
 							newCarriers.getCarriers().addAll(carriers);	
 							monitor.worked(1);
 						}
@@ -127,8 +127,8 @@ public class ImportCarriersAction extends ImportExcelDataAction {
 			        
 			        if (command != null && !command.isEmpty()) {
 			        	domain.getCommandStack().execute(command);
-						GtmUtils.writeConsoleInfo(NationalLanguageSupport.ImportCarriersAction_9 + Integer.toString(added)+")" , editor); //$NON-NLS-2$
-						GtmUtils.writeConsoleInfo(NationalLanguageSupport.ImportCarriersAction_11 + Integer.toString(updated) + ")" , editor); //$NON-NLS-2$
+						GtmUtils.writeConsoleInfo(NationalLanguageSupport.ImportCarriersAction_9 + Integer.toString(added) , editor); //$NON-NLS-2$
+						GtmUtils.writeConsoleInfo(NationalLanguageSupport.ImportCarriersAction_11 + Integer.toString(updated) , editor); //$NON-NLS-2$
 			        }	
 					monitor.worked(10);
 					
@@ -161,11 +161,13 @@ public class ImportCarriersAction extends ImportExcelDataAction {
 	private ArrayList<Carrier> decodeRow(Row row) {
 		
 		ArrayList<Carrier> carriers = new ArrayList<Carrier>();
-		
-		Cell carrierCode = row.getCell(3);
-		Cell secondCode = row.getCell(4);
-		Cell carrierAbbreviation = row.getCell(2);
-		Cell carrierName = row.getCell(1);		
+
+		Cell carrierName = row.getCell(0);	
+		Cell carrierAbbreviation = row.getCell(1);
+		Cell carrierCode = row.getCell(2);
+		Cell secondCode = row.getCell(3);
+
+	
 		
 		Carrier carrier = GtmFactory.eINSTANCE.createCarrier();
 		
